@@ -1,0 +1,20 @@
+const stops = [
+ {year:1993,date:'GENEVA · 30 APR 1993',title:'A web anyone could build.',story:'At CERN, a decision about software changed who could publish. The lab placed its web server, basic browser and common code library in the public domain. A researcher could run a server and link a document to somebody else’s.',question:'You have a document and a web server. How do you connect your page to someone else’s?',answers:['Add a hyperlink to their address','Ask a central editor to merge the two documents'],right:0,why:'A link points to a URL. The two documents can stay on different servers.',source:'Read CERN’s original release history',url:'https://home.cern/science/computing/the-birth-of-the-web/licensing-web/',color:'#b1c6af'},
+ {year:1995,date:'ASTRONOMY PICTURE OF THE DAY · 16 JUN 1995',title:'One universe, one page a day.',story:'Imagine bookmarking a page for tomorrow. The June 16 Astronomy Picture of the Day entry pictured Earth squeezed to the density of a neutron star. An image and a short explanation made an entire visit.',question:'The archive calls its subject “Neutron Star Earth.” What is the picture illustrating?',answers:['A newly photographed planet','A thought experiment about extreme density'],right:1,why:'The page asks what Earth would look like at neutron-star density. Visit the dated entry to see the original illustration.',source:'Open the June 16 APOD entry',url:'https://apod.nasa.gov/apod/ap950616.html',color:'#b3c4d8'},
+ {year:2001,date:'WIKIPEDIA · 15 JAN 2001',title:'Leave the page a little better.',story:'Wikipedia opened on January 15. Readers could become editors. The idea of an encyclopedia whose articles could change after publication turned a reading session into an invitation to contribute.',question:'An article has a wrong date. Which contribution lets the next reader check your correction?',answers:['Replace the date and cite the original source','Replace it with the date you remember'],right:0,why:'A source gives the next editor a trail to follow. Wikimedia’s anniversary timeline traces how the project grew.',source:'Visit Wikimedia’s anniversary timeline',url:'https://wikimediafoundation.org/wikipedia20/',color:'#e1b58e'}
+];
+const el=id=>document.getElementById(id);
+let index=0;
+let collected=new Set();
+try { const saved=JSON.parse(localStorage.getItem('web-post-stamps')||'[]'); if(Array.isArray(saved)) collected=new Set(saved.filter(v=>stops.some(s=>s.year===v))); } catch {}
+function updateCollection(){el('collection').textContent='Postmarked '+collected.size+' / 3'+(collected.size?' · '+[...collected].sort().join(' · '):'');el('print').hidden=collected.size!==3;}
+function openStop(n){
+ index=n;const s=stops[n];document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+ el('stamp').src='stamp-'+s.year+'.png';document.querySelector('.print').style.setProperty('--color',s.color);
+ for(const [id,key] of [['date','date'],['title','title'],['story','story'],['question','question']])el(id).textContent=s[key];
+ el('source').href=s.url;el('source').textContent=s.source+' ↗';el('activity').hidden=true;el('feedback').textContent='';el('flip').textContent='Open the activity';el('answers').replaceChildren();
+ s.answers.forEach((answer,i)=>{const b=document.createElement('button');b.textContent=answer;b.onclick=()=>{if(i===s.right){collected.add(s.year);try{localStorage.setItem('web-post-stamps',JSON.stringify([...collected]))}catch{};el('feedback').textContent='Postmarked! '+s.why;updateCollection();}else{el('feedback').textContent='Take another look at the dispatch and try again.';}};el('answers').append(b)});
+}
+stops.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.year;b.onclick=()=>openStop(i);document.querySelector('nav').append(b)});
+el('flip').onclick=()=>{el('activity').hidden=!el('activity').hidden;el('flip').textContent=el('activity').hidden?'Open the activity':'Close activity';};
+el('print').onclick=()=>window.print();openStop(0);updateCollection();
